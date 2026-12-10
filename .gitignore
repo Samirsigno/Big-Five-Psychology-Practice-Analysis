@@ -1,0 +1,11 @@
+# Metadatos del sistema operativo (Linux KDE / Windows / macOS)
+.directory
+Thumbs.db
+.DS_Store
+
+# Archivos temporales y de sesión de R / RStudio
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.RdataTmp

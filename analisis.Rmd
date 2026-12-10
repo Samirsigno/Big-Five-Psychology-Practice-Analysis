@@ -1,0 +1,96 @@
+---
+title: "Análisis big five"
+output: html_notebook
+---
+#Carga de datos y limpieza
+```{r Cargar librerias}
+library(tidyverse)
+library(sf)
+library(leaflet)
+library(shinydashboard)
+library(shiny)
+library(ggplot2)
+```
+
+Vemos si el csv está separado por tabulaciones
+```{r Analizar espacios de csv}
+ruta = "C:/Users/alexs/OneDrive - INSTITUTO TECNOLOGICO AUTONOMO DE MEXICO/BigFiveAnalysis/data-final.csv"
+
+lineas = readLines(ruta, n=2)
+grepl("\t", lineas[1])
+```
+Cargamos con tsv, pues está separado por tabulaciones y no por comas. También vemos qué valores puede tomar EXT1,
+con la cantidad de datos que tenemos podemos esperar ver todos los valores posibles
+```{r Cargar datos y revisar nulos (respuestas)}
+raw_data <- read_tsv(ruta, na = c("", "NA", "NULL")) %>%
+  rowid_to_column("id")
+
+raw_data %>%
+  count(EXT1)
+```
+
+```{r Cargar datos y revisar nulos (lat y long)}
+# Este snippet nos ayuda a saber cuáles de todos los valores de latitud son los que impiden el parsing a numérico,
+# funciona antes de agregar "NONE" a los na en la lectura.
+data %>%
+  filter(is.na(suppressWarnings(as.numeric(lat_appx_lots_of_err))),
+         !is.na(lat_appx_lots_of_err)) %>%
+  count(lat_appx_lots_of_err, sort = TRUE)
+```
+
+
+```{r Limpieza: prunning}
+data <- raw_data %>% 
+  filter(IPC == 1) %>%
+  filter(if_all(EXT1:OPN10, ~ .x %in% 1:5))
+
+print(dim(data))
+glimpse(data)
+```
+De un millón de registros, solo 696,845 vienen de IPs distintas y 92,382 tienen nulos (0 o "NULL") en algún lugar. Filtrando todo, quedamos con 603,322 registros.
+
+```{r Limpieza: Transformación; visualizar correlación negativa de preguntas inversas}
+data %>% select(EXT1:EXT10) %>% cor() %>% round(2)
+```
+
+```{r Limpieza: Transformación; transformar respuestas inversas y agregar indices}
+
+inversas <- c(paste0("EXT", c(2,4,6,8,10)), paste0("EST", c(1,3,5,6,7,8,9,10)),
+              paste0("AGR", c(1,3,5,7)), paste0("CSN",c(2,4,6,8)),
+              paste0("OPN", c(2,4,6)))
+data <- data %>%
+  mutate(across(all_of(inversas), ~ 6 - .x))
+head(data)
+```
+
+```{r Limpieza: calcula el promedio por rasgo y asígnalo a una columna}
+data <- data %>%
+  mutate(
+    extraversion    = rowMeans(across(EXT1:EXT10)),
+    estabilidad     = rowMeans(across(EST1:EST10)),
+    amabilidad      = rowMeans(across(AGR1:AGR10)),
+    responsabilidad = rowMeans(across(CSN1:CSN10)),
+    apertura        = rowMeans(across(OPN1:OPN10))
+  )
+
+```
+
+#Análisis: EDA, visualización de redes y mapas
+
+```{r Genera DataFrame de persona y promedio de rasgo}
+data_rasgos <- data %>% 
+  select(id, extraversion, estabilidad, amabilidad, responsabilidad, apertura) %>%
+  pivot_longer(-id, 
+               names_to="rasgo",
+               values_to="puntaje")
+head(data_rasgos)
+```
+
+
+```{r Genera histograma de promedio de rasgos}
+barra1 <- ggplot(data_rasgos, aes(x=rasgo, y=puntaje)) +
+  stat_summary(fun=mean, geom="bar") +
+  coord_flip()
+barra1
+```
+
