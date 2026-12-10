@@ -9,3 +9,6 @@ Thumbs.db
 .Ruserdata
 .Rproj.user/
 .RdataTmp
+
+# Datos
+data/

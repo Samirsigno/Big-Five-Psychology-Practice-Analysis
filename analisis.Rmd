@@ -89,8 +89,12 @@ head(data_rasgos)
 
 ```{r Genera histograma de promedio de rasgos}
 barra1 <- ggplot(data_rasgos, aes(x=rasgo, y=puntaje)) +
-  stat_summary(fun=mean, geom="bar") +
-  coord_flip()
+  stat_summary(fun=mean, geom="bar", fill ="steelblue") +
+  ggtitle("Promedio de rasgos en el dataset")
 barra1
+```
+
+```{r}
+
 ```
 
