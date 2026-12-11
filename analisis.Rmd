@@ -17,7 +17,6 @@ Vemos si el csv está separado por tabulaciones
 ```{r Analizar espacios de csv}
 ruta = "C:/Users/alexs/OneDrive - INSTITUTO TECNOLOGICO AUTONOMO DE MEXICO/BigFiveAnalysis/data-final.csv"
 
-
 lineas = readLines(ruta, n=2)
 grepl("\t", lineas[1])
 ```
