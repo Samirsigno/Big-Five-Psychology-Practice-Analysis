@@ -11,5 +11,4 @@ Thumbs.db
 .RdataTmp
 
 # Datos
-data/
-*.csv
+data/raw/
